@@ -1,0 +1,12 @@
+{
+  "title": "Hyprland",
+  "buttons": [
+    {"id":"hypr_next","label":"Next window","icon":"view-restore-symbolic","action":{"type":"wm_command","cmd":"switch_apps"}},
+    {"id":"hypr_float","label":"Toggle floating","icon":"window-restore-symbolic","action":{"type":"wm_command","cmd":"toggle_floating"}},
+    {"id":"hypr_full","label":"Fullscreen","icon":"view-fullscreen-symbolic","action":{"type":"wm_command","cmd":"fullscreen"}},
+    {"id":"hypr_ws1","label":"Workspace 1","action":{"type":"wm_command","cmd":"focus_workspace","value":1}},
+    {"id":"hypr_ws2","label":"Workspace 2","action":{"type":"wm_command","cmd":"focus_workspace","value":2}},
+    {"id":"hypr_ws3","label":"Workspace 3","action":{"type":"wm_command","cmd":"focus_workspace","value":3}},
+    {"id":"hypr_ws4","label":"Workspace 4","action":{"type":"wm_command","cmd":"focus_workspace","value":4}}
+  ]
+}

@@ -1,0 +1,9 @@
+[package]
+name="macro-deckctl"
+version="0.1.0"
+edition="2024"
+
+[dependencies]
+serde_json.workspace=true
+macro-deck-protocol={path="../macro-deck-protocol"}
+macro-deck-core={path="../macro-deck-core"}

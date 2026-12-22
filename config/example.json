@@ -1,0 +1,885 @@
+{
+  "version": 1,
+  "globals": {
+    "max_stack_depth": 8,
+    "default_key_hints": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "hotplug_debounce_ms": 400,
+    "audit_buffer_size": 20,
+    "log_level": "info",
+    "pins_state_path": "~/.local/state/macro-deck/pins.json",
+    "view_mode": "grid",
+    "global_view_mode": "grid",
+    "global_button_size_px": 38,
+    "button_size_px": 0,
+    "submenu_mode": "inline",
+    "show_icons": true
+  },
+  "instances": [
+    {
+      "id": "primary_rail",
+      "label": "Main Sidebar",
+      "output_policy": {
+        "mode": "primary"
+      },
+      "placement": {
+        "mode": "docked",
+        "edge": "right",
+        "width_px": 220,
+        "columns": 2,
+        "floating_xy": null,
+        "z_layer": "overlay",
+        "input_passthrough": false,
+        "idle_opacity": 0.85,
+        "idle_after_ms": 5000,
+        "height_px": 260,
+        "fullscreen": false
+      },
+      "pin_strip": {
+        "enabled": true,
+        "position": "top",
+        "allow_runtime_pin": true
+      },
+      "target_window_policy": "focused_global",
+      "auto_follow": true,
+      "stack_policy": "per_instance",
+      "trackpad": {
+        "enabled": false,
+        "position": "bottom",
+        "trail": true,
+        "stable_cursor": true,
+        "size_px": 140,
+        "sensitivity": 2.2,
+        "acceleration": 1.2,
+        "tap": "left_click",
+        "double_tap": "left_click",
+        "hold": "copy",
+        "double_tap_ms": 280,
+        "hold_ms": 550
+      }
+    }
+  ],
+  "pinned_items": [],
+  "window_rules": [],
+  "panels": {
+    "default_root": {
+      "title": "GNOME",
+      "buttons": [
+        {
+          "id": "gnome_switch_apps",
+          "label": "Switch apps",
+          "icon": "view-restore-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "switch_apps"
+          }
+        },
+        {
+          "id": "gnome_open_wm_root",
+          "label": "Windows",
+          "icon": "window-maximize-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "wm_root"
+          }
+        },
+        {
+          "id": "gnome_activities",
+          "label": "Activities Overview",
+          "description": "Show all open windows (Super)",
+          "icon": "focus-windows-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "overview"
+          }
+        },
+        {
+          "id": "gnome_apps",
+          "label": "Applications",
+          "icon": "view-app-grid-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "apps"
+          }
+        },
+        {
+          "id": "gnome_open_desktop",
+          "label": "Desktop",
+          "icon": "user-desktop-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "desktop"
+          }
+        },
+        {
+          "id": "gnome_open_workspaces",
+          "label": "Workspaces",
+          "icon": "view-grid-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "workspaces"
+          }
+        },
+        {
+          "id": "gnome_open_monitors",
+          "label": "Monitors",
+          "icon": "video-display-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "monitors"
+          }
+        },
+        {
+          "id": "gnome_open_system",
+          "label": "System",
+          "icon": "preferences-system-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "system"
+          }
+        },
+        {
+          "id": "gnome_open_accessibility",
+          "label": "Accessibility",
+          "icon": "preferences-desktop-accessibility-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "accessibility"
+          }
+        },
+        {
+          "id": "gnome_open_media",
+          "label": "Media",
+          "icon": "audio-volume-high-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "media"
+          }
+        },
+        {
+          "id": "gnome_open_capture",
+          "label": "Capture",
+          "icon": "camera-photo-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "capture"
+          }
+        },
+        {
+          "id": "gnome_open_clipboard",
+          "label": "Clipboard",
+          "icon": "edit-paste-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "clipboard"
+          }
+        },
+        {
+          "id": "gnome_open_macros",
+          "label": "Macros",
+          "icon": "system-run-symbolic",
+          "action": {
+            "type": "stack_op",
+            "op": "push",
+            "panel": "macros"
+          }
+        }
+      ]
+    },
+    "wm_root": {
+      "title": "Windows",
+      "buttons": [
+        {
+          "id": "gnome_minimize",
+          "label": "Minimize",
+          "icon": "window-minimize-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "minimize"
+          }
+        },
+        {
+          "id": "gnome_maximize",
+          "label": "Maximize",
+          "icon": "window-maximize-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "maximize"
+          }
+        },
+        {
+          "id": "gnome_restore",
+          "label": "Restore",
+          "icon": "window-restore-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "restore"
+          }
+        },
+        {
+          "id": "gnome_fullscreen",
+          "label": "Fullscreen",
+          "icon": "view-fullscreen-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "fullscreen"
+          }
+        },
+        {
+          "id": "gnome_above",
+          "label": "Always on top",
+          "icon": "go-top-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "above"
+          }
+        },
+        {
+          "id": "gnome_tile_left",
+          "label": "Tile left",
+          "icon": "go-previous-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "tile_left"
+          }
+        },
+        {
+          "id": "gnome_tile_right",
+          "label": "Tile right",
+          "icon": "go-next-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "tile_right"
+          }
+        },
+        {
+          "id": "gnome_close_window",
+          "label": "Close",
+          "icon": "window-close-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "close_window"
+          },
+          "safe_lock": true
+        }
+      ]
+    },
+    "workspaces": {
+      "title": "Workspaces",
+      "buttons": [
+        {
+          "id": "gnome_workspace_rel-1",
+          "label": "Previous",
+          "icon": "go-previous-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "workspace_rel",
+            "value": -1
+          }
+        },
+        {
+          "id": "gnome_workspace_rel1",
+          "label": "Next",
+          "icon": "go-next-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "workspace_rel",
+            "value": 1
+          }
+        },
+        {
+          "id": "gnome_move_relative-1",
+          "label": "Move left",
+          "icon": "go-first-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "move_relative",
+            "value": -1
+          },
+          "return_to_root": false
+        },
+        {
+          "id": "gnome_move_relative1",
+          "label": "Move right",
+          "icon": "go-last-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "move_relative",
+            "value": 1
+          },
+          "return_to_root": false
+        },
+        {
+          "id": "gnome_focus_workspace1",
+          "label": "Workspace 1",
+          "icon": "emoji:1",
+          "action": {
+            "type": "wm_command",
+            "cmd": "focus_workspace",
+            "value": 1
+          }
+        },
+        {
+          "id": "gnome_focus_workspace2",
+          "label": "Workspace 2",
+          "icon": "emoji:2",
+          "action": {
+            "type": "wm_command",
+            "cmd": "focus_workspace",
+            "value": 2
+          }
+        },
+        {
+          "id": "gnome_focus_workspace3",
+          "label": "Workspace 3",
+          "icon": "emoji:3",
+          "action": {
+            "type": "wm_command",
+            "cmd": "focus_workspace",
+            "value": 3
+          }
+        },
+        {
+          "id": "gnome_focus_workspace4",
+          "label": "Workspace 4",
+          "icon": "emoji:4",
+          "action": {
+            "type": "wm_command",
+            "cmd": "focus_workspace",
+            "value": 4
+          }
+        }
+      ],
+      "return_to_root": true
+    },
+    "monitors": {
+      "title": "Monitors",
+      "buttons": [
+        {
+          "id": "gnome_monitor_rel-1",
+          "label": "Previous monitor",
+          "icon": "go-previous-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "monitor_rel",
+            "value": -1
+          }
+        },
+        {
+          "id": "gnome_monitor_rel1",
+          "label": "Next monitor",
+          "icon": "go-next-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "monitor_rel",
+            "value": 1
+          }
+        }
+      ]
+    },
+    "system": {
+      "title": "System",
+      "buttons": [
+        {
+          "id": "gnome_lock_screen",
+          "label": "Lock screen",
+          "icon": "system-lock-screen-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "lock_screen"
+          },
+          "safe_lock": true
+        },
+        {
+          "id": "gnome_switch_user",
+          "label": "Switch User",
+          "icon": "system-switch-user-symbolic",
+          "safe_lock": true,
+          "action": {
+            "type": "wm_command",
+            "cmd": "switch_user"
+          }
+        },
+        {
+          "id": "gnome_logout",
+          "label": "Log Out",
+          "icon": "system-log-out-symbolic",
+          "safe_lock": true,
+          "action": {
+            "type": "wm_command",
+            "cmd": "logout"
+          }
+        },
+        {
+          "id": "gnome_suspend",
+          "label": "Suspend",
+          "icon": "weather-clear-night-symbolic",
+          "safe_lock": true,
+          "action": {
+            "type": "wm_command",
+            "cmd": "suspend"
+          }
+        },
+        {
+          "id": "gnome_restart",
+          "label": "Restart",
+          "icon": "system-reboot-symbolic",
+          "safe_lock": true,
+          "action": {
+            "type": "wm_command",
+            "cmd": "restart"
+          }
+        },
+        {
+          "id": "gnome_power_off",
+          "label": "Power Off",
+          "icon": "system-shutdown-symbolic",
+          "safe_lock": true,
+          "action": {
+            "type": "wm_command",
+            "cmd": "power_off"
+          }
+        },
+        {
+          "id": "gnome_settings",
+          "label": "GNOME Settings",
+          "icon": "preferences-system-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "settings"
+          }
+        },
+        {
+          "id": "gnome_notifications",
+          "label": "Notifications",
+          "icon": "preferences-system-notifications-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "notifications"
+          }
+        },
+        {
+          "id": "gnome_quick_settings",
+          "label": "Quick Settings",
+          "icon": "emblem-system-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "quick_settings"
+          }
+        }
+      ]
+    },
+    "media": {
+      "title": "Sound and display",
+      "buttons": [
+        {
+          "id": "gnome_key_VolumeDown",
+          "label": "Volume down",
+          "icon": "audio-volume-low-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "VolumeDown"
+          }
+        },
+        {
+          "id": "gnome_key_VolumeUp",
+          "label": "Volume up",
+          "icon": "audio-volume-high-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "VolumeUp"
+          }
+        },
+        {
+          "id": "gnome_key_Mute",
+          "label": "Mute",
+          "icon": "audio-volume-muted-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Mute"
+          }
+        },
+        {
+          "id": "gnome_key_PlayPause",
+          "label": "Play / pause",
+          "icon": "media-playback-start-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "PlayPause"
+          }
+        },
+        {
+          "id": "gnome_key_PreviousTrack",
+          "label": "Previous track",
+          "icon": "media-skip-backward-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "PreviousTrack"
+          }
+        },
+        {
+          "id": "gnome_key_NextTrack",
+          "label": "Next track",
+          "icon": "media-skip-forward-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "NextTrack"
+          }
+        },
+        {
+          "id": "gnome_key_BrightnessDown",
+          "label": "Dim",
+          "icon": "display-brightness-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "BrightnessDown"
+          }
+        },
+        {
+          "id": "gnome_key_BrightnessUp",
+          "label": "Brighten",
+          "icon": "weather-clear-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "BrightnessUp"
+          }
+        }
+      ]
+    },
+    "capture": {
+      "title": "Capture",
+      "buttons": [
+        {
+          "id": "gnome_screenshot",
+          "label": "Screenshot",
+          "icon": "camera-photo-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "screenshot"
+          }
+        },
+        {
+          "id": "gnome_area",
+          "label": "Select area",
+          "icon": "edit-select-all-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "area"
+          }
+        },
+        {
+          "id": "gnome_record",
+          "label": "Screen recording",
+          "icon": "media-record-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "record"
+          },
+          "safe_lock": true
+        }
+      ]
+    },
+    "clipboard": {
+      "title": "Clipboard",
+      "buttons": [
+        {
+          "id": "gnome_key_Ctrl+C",
+          "label": "Copy",
+          "icon": "edit-copy-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+C"
+          }
+        },
+        {
+          "id": "gnome_key_Ctrl+X",
+          "label": "Cut",
+          "icon": "edit-cut-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+X"
+          }
+        },
+        {
+          "id": "gnome_key_Ctrl+V",
+          "label": "Paste",
+          "icon": "edit-paste-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+V"
+          }
+        },
+        {
+          "id": "gnome_key_Ctrl+A",
+          "label": "Select all",
+          "icon": "edit-select-all-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+A"
+          }
+        },
+        {
+          "id": "gnome_key_Ctrl+Z",
+          "label": "Undo",
+          "icon": "edit-undo-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+Z"
+          }
+        },
+        {
+          "id": "gnome_key_Ctrl+Shift+Z",
+          "label": "Redo",
+          "icon": "edit-redo-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+Shift+Z"
+          }
+        }
+      ]
+    },
+    "desktop": {
+      "title": "Desktop",
+      "buttons": [
+        {
+          "id": "gnome_previous_app",
+          "label": "Previous app",
+          "icon": "go-previous-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "previous_app"
+          }
+        },
+        {
+          "id": "gnome_overview",
+          "label": "Activities",
+          "icon": "view-grid-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "overview"
+          }
+        },
+        {
+          "id": "gnome_show_desktop",
+          "label": "Show desktop",
+          "icon": "user-desktop-symbolic",
+          "action": {
+            "type": "wm_command",
+            "cmd": "show_desktop"
+          }
+        }
+      ]
+    },
+    "macros": {
+      "title": "Macros",
+      "buttons": [
+        {
+          "id": "b_back",
+          "label": "Back",
+          "icon": "go-previous-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Alt+Left"
+          }
+        },
+        {
+          "id": "demo",
+          "label": "Demo",
+          "action": {
+            "type": "exec",
+            "argv": [
+              "notify-send",
+              "Macro Deck",
+              "Hello"
+            ],
+            "detach": true
+          },
+          "icon": "dialog-information-symbolic"
+        },
+        {
+          "id": "shift_once",
+          "label": "Shift once",
+          "action": {
+            "type": "modifier_toggle",
+            "modifier": "Shift"
+          },
+          "icon": "go-up-symbolic"
+        },
+        {
+          "id": "ctrl_lock",
+          "label": "Ctrl lock",
+          "action": {
+            "type": "modifier_toggle",
+            "modifier": "Ctrl",
+            "locked": true
+          },
+          "icon": "changes-prevent-symbolic"
+        },
+        {
+          "id": "select_copy",
+          "label": "Select all and copy",
+          "action": {
+            "type": "sequence",
+            "delay_ms": 80,
+            "actions": [
+              {
+                "type": "shortcut",
+                "combo": "Ctrl+A"
+              },
+              {
+                "type": "shortcut",
+                "combo": "Ctrl+C"
+              }
+            ]
+          },
+          "icon": "edit-copy-symbolic"
+        },
+        {
+          "id": "scroll_down",
+          "label": "Scroll down",
+          "action": {
+            "type": "gesture",
+            "kind": "scroll",
+            "delta": -1,
+            "steps": 3,
+            "interval_ms": 30
+          },
+          "icon": "go-down-symbolic"
+        },
+        {
+          "id": "swipe_left",
+          "label": "Swipe left",
+          "action": {
+            "type": "gesture",
+            "kind": "swipe_left",
+            "steps": 4,
+            "interval_ms": 20
+          },
+          "icon": "go-first-symbolic"
+        },
+        {
+          "id": "swipe_right",
+          "label": "Swipe right",
+          "action": {
+            "type": "gesture",
+            "kind": "swipe_right",
+            "steps": 4,
+            "interval_ms": 20
+          },
+          "icon": "go-last-symbolic"
+        }
+      ]
+    },
+    "accessibility": {
+      "title": "Accessibility",
+      "buttons": [
+        {
+          "id": "gnome_screen_keyboard",
+          "label": "On-screen keyboard",
+          "icon": "input-keyboard-symbolic",
+          "description": "Enable and open the GNOME keyboard or turn it off",
+          "action": {
+            "type": "wm_command",
+            "cmd": "screen_keyboard"
+          }
+        },
+        {
+          "id": "gnome_magnifying_lens",
+          "label": "Magnifying Lens",
+          "icon": "system-search-symbolic",
+          "description": "Turn GNOME’s pointer-following magnifier on or off",
+          "action": {
+            "type": "wm_command",
+            "cmd": "magnifying_lens"
+          }
+        },
+        {
+          "id": "gnome_screen_zoom_in",
+          "label": "Zoom in",
+          "icon": "zoom-in-symbolic",
+          "description": "Magnify the desktop by another 25 percentage points",
+          "action": {
+            "type": "wm_command",
+            "cmd": "screen_zoom_in"
+          }
+        },
+        {
+          "id": "gnome_screen_zoom_out",
+          "label": "Zoom out",
+          "icon": "zoom-out-symbolic",
+          "description": "Reduce screen magnification, turning it off at 100%",
+          "action": {
+            "type": "wm_command",
+            "cmd": "screen_zoom_out"
+          }
+        },
+        {
+          "id": "gnome_screen_zoom_off",
+          "label": "Normal size",
+          "icon": "zoom-original-symbolic",
+          "description": "Turn off screen magnification",
+          "action": {
+            "type": "wm_command",
+            "cmd": "screen_zoom_off"
+          }
+        },
+        {
+          "id": "gnome_high_contrast",
+          "label": "High contrast",
+          "icon": "display-brightness-symbolic",
+          "description": "Toggle GNOME high contrast",
+          "action": {
+            "type": "wm_command",
+            "cmd": "high_contrast"
+          }
+        },
+        {
+          "id": "gnome_reduced_motion",
+          "label": "Reduce motion",
+          "icon": "media-playback-pause-symbolic",
+          "description": "Toggle reduced animation",
+          "action": {
+            "type": "wm_command",
+            "cmd": "reduced_motion"
+          }
+        },
+        {
+          "id": "gnome_accessibility_settings",
+          "label": "Accessibility settings",
+          "icon": "preferences-system-symbolic",
+          "action": {
+            "type": "launch_app",
+            "desktop_id": "gnome-universal-access-panel.desktop"
+          }
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "default_root": {
+      "author": "Macro Deck",
+      "version": "1.0",
+      "description": "GNOME desktop and window controls",
+      "icon": "view-app-grid-symbolic"
+    }
+  },
+  "toolbar": []
+}

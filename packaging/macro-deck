@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+"""Run the daemon and, on Hyprland, supervise the layer-shell panel."""
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+bin_dir = Path(__file__).resolve().parent
+data = Path(os.environ.get("XDG_DATA_HOME",Path.home()/".local/share"))/"macro-deck"
+daemon = bin_dir/"macro-deckd"
+if any(arg in sys.argv for arg in ("--headless", "--check", "--check-install")):
+    os.execv(daemon,[daemon,*sys.argv[1:]])
+if "--mock" in sys.argv:
+    names = os.environ.get("XDG_CURRENT_DESKTOP","")
+    desktop = names.lower().split(":") if names or not os.getenv("HYPRLAND_INSTANCE_SIGNATURE") else ["hyprland"]
+else:
+    check = subprocess.run([daemon,"--check"],stdout=subprocess.PIPE,text=True)
+    if check.returncode:
+        sys.exit(check.returncode)
+    desktop = [check.stdout.strip()]
+if "hyprland" not in desktop:
+    os.execv(daemon,[daemon,*sys.argv[1:]])
+qs = shutil.which("qs") or shutil.which("quickshell")
+if not qs:
+    sys.exit("Install Quickshell to show the Hyprland panel.")
+os.environ["MACRO_DECK_EDITOR"] = str(data/"editor/settings.py")
+children = []
+signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
+try:
+    children.append(subprocess.Popen([daemon,*sys.argv[1:]]))
+    children.append(subprocess.Popen([qs,"--no-duplicate","--path",data/"hyprland"]))
+    while all(child.poll() is None for child in children):
+        time.sleep(.2)
+    sys.exit(next(child.returncode for child in children if child.returncode is not None))
+finally:
+    for child in children:
+        if child.poll() is None:
+            child.terminate()
+    for child in children:
+        child.wait()

@@ -1,0 +1,27 @@
+#include <windows.h>
+1 24 "setup.manifest"
+#ifndef REMOVE_APP
+101 RCDATA "MacroDeck.exe"
+102 RCDATA "Uninstall.exe"
+#endif
+1 VERSIONINFO
+FILEVERSION FILE_VERSION
+PRODUCTVERSION FILE_VERSION
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "ProductName", "Macro Deck"
+   VALUE "ProductVersion", APP_VERSION
+   VALUE "FileVersion", APP_VERSION
+   VALUE "FileDescription", "Macro Deck Setup"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

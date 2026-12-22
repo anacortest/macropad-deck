@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "root": "community_text_editor",
+  "author": "Macro Deck contributors",
+  "version": "1.0",
+  "description": "Common GNOME Text Editor shortcuts",
+  "applications": [
+    {"match_desktop": "^org[.]gnome[.]TextEditor[.]desktop$"},
+    {"match_app": "^org[.]gnome[.]TextEditor$"}
+  ],
+  "dependencies": ["ydotool"],
+  "compatibility": {"config": 1}
+}

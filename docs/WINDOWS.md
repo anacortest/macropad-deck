@@ -1,0 +1,65 @@
+# Macro Deck for Windows 11
+
+## Using the dock
+
+The standalone Windows frontend uses the same Rust profile engine, schema, rules, navigation stack, toolbar and guarded actions as GNOME. The dock registers a Windows Shell AppBar to reserve work area for normal maximized applications without taking keyboard focus. Closing it releases the reservation. Exclusive fullscreen applications can bypass the work area. It follows the Windows app light/dark preference and high contrast colors. The first launch creates `%LOCALAPPDATA%\MacroDeck\config.json` for the signed-in user.
+
+- The Windows icon opens the desktop controls on the current stack. Settings and Help stay at the top. The next row contains voice typing and Magnifier controls that remain available across profiles.
+- Click the profile title to choose Automatic or lock a profile. The lock toggles following without changing the shortcut target. Home goes to the profile root and Back pops a level. Inline submenus expand after their row. Selecting another branch replaces the open one.
+- Windows supplies the lowercased foreground executable basename as both `app_id` and `executable`. It also supplies the title. The built-in rules select Clipboard for `notepad.exe`, File Explorer for `explorer.exe` folder windows and Microsoft Edge for `msedge.exe`. Other Explorer windows, including the desktop and taskbar, supply an empty executable and app ID. WebView2 processes do not match Edge. Existing executable rules take precedence over newly installed defaults. Windows is the fallback profile. An elevated target may reject input.
+- [File Explorer shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows) include folder navigation, search, clipboard operations, rename, preview and properties. [Microsoft Edge shortcuts](https://support.microsoft.com/en-us/edge/keyboard-shortcuts-in-microsoft-edge) include tab navigation, reopening closed tabs, InPrivate, mute, favorites, downloads, zoom and Read aloud. Both profiles start with Back, Forward, Refresh and Address.
+- Use the expand arrow beside the Windows icon to fill a single display. Click it again to restore the previous edge and size. Fullscreen releases the edge reservation temporarily.
+- Open **Settings → Appearance** to change the edge, dimensions, layout, icon visibility, app following and submenu behavior. Choose Grid, Compact, Detailed or Text. Use **Global** to configure the persistent toolbar separately. Use the wheel or drag to scroll the dock. Left and right docks stack sections vertically. Top and bottom arrange them side by side.
+- The Windows profile includes Files, Search, Snap layouts and Task Manager. Desktop includes Run, Quick links, Emoji and minimize/restore all. Workspaces includes adjacent desktops, new desktop and a guarded close desktop. Clipboard includes clipboard history and plain paste in compatible apps. Media includes the volume mixer. See [Microsoft’s keyboard shortcut guide](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows). Existing installations upgrade unchanged built-in panels and keep customized panels.
+- Trackpad settings include position, size, trail, sensitivity, acceleration, tap, double-tap, hold and timing. A slide moves the pointer, two fingers scroll or pinch, and three fingers switch desktops horizontally or invoke Task View and Show Desktop vertically. Defaults are left click, double click and right click. The QEMU mouse tablet cannot supply touch contacts.
+- Guarded actions require two presses within 600 ms. Windows executable actions also show a separate confirmation with their arguments. Commands require an absolute Windows executable path. Linux commands and desktop IDs need a Windows mapping.
+
+## Editing and sharing
+
+Open **Settings → Profiles** to create a profile with an executable basename such as `notepad.exe`. Select a profile and its toolbar, root or submenu to add, edit, reorder or remove buttons. Double-click a button to edit it. Choose a preset action, a profile or a panel, or enter a shortcut such as `Ctrl+Alt+Shift+Space` or custom action JSON. `Super` means the Windows key. Pick an icon or enter a Fluent code such as `U+E8C8`. Set the two-press guard and whether to return to the root after the action.
+
+Under **Exchange**, select a profile and choose **Export** to write a new `.macrodeck` archive immediately. **Import** reads the manifest and profile JSON through the Windows system tar utility. Review rules and actions before choosing **Install**. Existing panel identifiers are protected. Restore Windows, Clipboard, File Explorer, Microsoft Edge or all built-ins while preserving custom profiles and preferences. Restoration stops if it would replace a modified panel shared with another profile.
+
+**Save changes** applies the draft, including staged imports and restores. **Cancel** discards it. **Reload** reads the configuration from disk. If the file changed during editing, reload before saving.
+
+## Current limits
+
+Windows supports a single dock instance. Diagnostics shows status and opens the data folder. The Linux daemon, CLI, bug report workflow, bundled image icons, advanced rule and pin editors and hardware brightness controls remain outside this build. Use Task View to move a window to another desktop or choose a numbered desktop. The corresponding GNOME-only actions report this limitation. Adjacent desktop navigation uses Windows shortcuts. The Windows editor and system dialogs use native controls and may use different theme colors from the dock.
+
+Test multiple displays, scaling changes and hardware touch separately. Avoid testing session and power actions with unsaved work.
+
+## Building and testing
+
+See [Development](../Development.md#windows-cross-compilation) for cross-compilation, packaging and VM setup. Launch a single dock instance as a desktop user. The × in the top right closes the dock.
+
+Open Notepad and type a unique line, including a final newline. Click **Select all** and **Copy** on the dock. Press Ctrl+End in Notepad, then click **Paste** once. Check for exactly two copies and type a character to verify keyboard focus. Try Undo, Redo and Cut using disposable text. Verify Redo in an editor that supports this binding. The footer reports the input sent. Check the editor to see the actual outcome.
+
+The touchpad requires Windows touch contacts. The default QEMU USB tablet provides mouse input for the buttons. With a touchscreen, place the pointer over a test document, slide a finger on the touchpad and verify relative movement. A short stationary tap should click once after the double-tap interval. A hold should send the configured action once. Cancelled contacts and two fingers must never generate a tap.
+
+## Architecture and remaining port work
+
+| Area | Work |
+| --- | --- |
+| Core | Keep rule evaluation, panel stacks, inline expansion, pins, modifiers, safe-lock, restore semantics and schema validation. Move Unix permissions, environment probes and Linux key-code mapping out of shared logic. Parse shortcuts to symbolic keys before conversion to platform input. |
+| Daemon and CLI | Keep newline-delimited JSON and the existing commands. Abstract Unix sockets, signals, process launching, storage paths, atomic replacement and diagnostic archives. Use per-user Windows data directories and a local named pipe with an explicit [access control list](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights) restricted to the intended user or logon session. Run in the interactive user session. |
+| Dock | Build a dedicated Win32 window with native pointer handling. Render the toolbar, profile picker, grid, inline panels and trackpad without activating the window. Keep the editor as a separate focusable window. Compare a native renderer with a Rust UI toolkit after the focus test. |
+| Editor and profiles | The current GTK editor and Python importer assume Linux paths and sockets. Preserve the .macrodeck ZIP format and approval workflow. Move import, export and restore logic to shared code, with regression tests for archive validation. A Windows editor should expose the same actions, gestures and layout settings. |
+| Windows desktop | Add a Windows fallback profile selected by the backend. Match ordinary apps via executable basename and optionally window class, packaged app identity and title. Keep global settings and user profiles when switching platforms. |
+| Distribution | Begin with a per-user ZIP containing the Windows executables and defaults. Add a signed installer after the prototype passes. Include mock mode, health checks, diagnostics and local bug reports. Test under a standard account with no Linux dependencies. |
+
+## Windows behavior and limitations
+
+- **Focus**. Watch foreground changes using [SetWinEventHook](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwineventhook) and confirm the target with [GetForegroundWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getforegroundwindow) before input. Use [WS_EX_NOACTIVATE](https://learn.microsoft.com/en-us/windows/win32/winmsg/extended-window-styles) and handle [WM_POINTERACTIVATE](https://learn.microsoft.com/en-us/windows/win32/inputmsg/wm-pointeractivate) and mouse activation. Exclude Macro Deck windows from matching. Cancel stale input if the target changes during a gesture. A profile lock fixes the visible buttons and does not redirect input to a background app.
+- **Docking**. Use [AppBar](https://learn.microsoft.com/en-us/windows/win32/shell/application-desktop-toolbars) for reserved edges and a separate overlay mode for fullscreen on any monitor. Use [display configuration](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-querydisplayconfig) and [per-monitor DPI awareness](https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows). Retest all edges after Explorer restarts, changing scale, unplugging and reconnecting.
+- **Shortcuts**. Use [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) for ordinary keyboard and mouse events. Respect existing modifier state, detect partial delivery and release only injected modifiers. Windows restricts injection into elevated applications. Report the failure without promising a specific cause from the API return value. Do not rely on input during UAC prompts or on the lock screen.
+- **Trackpad**. Feed [touch frames](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getpointerframetouchinfo) into the gesture recognizer. Port the deterministic tests in tests/contacts.js for tap, double-tap, hold, acceleration and cancellation. Suppress duplicate compatibility mouse clicks. Start with relative movement, buttons, two-axis wheel and Ctrl+wheel. Capability-test [Windows synthetic touchpad support](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createsyntheticpointerdevice2) for native gestures. Validate behavior under Magnifier, including cursor flicker and pointer target accuracy.
+- **Desktop controls**. Map Overview to Task View and expose standard window, snap, accessibility and session controls. Preserve confirmation on power actions. Use [documented shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows) for adjacent virtual desktops. The public [IVirtualDesktopManager](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ivirtualdesktopmanager) does not expose a switch-to-desktop-number method. Disable unsupported actions with a reason.
+- **Portability**. Map symbolic shortcuts and icons per operating system. Firefox needs a rule for firefox.exe and verification of browser-specific shortcuts. A Linux executable, .desktop ID, shell script or GNOME command needs an explicit Windows equivalent. Show unsupported actions during import and require approval before enabling executable alternatives.
+
+## First acceptance gate
+
+1. Build a minimal non-activating Windows panel with Copy, Paste and a trackpad. Keep Notepad focused on the primary display.
+2. Select text, tap Copy on the secondary display, then tap Paste at a new insertion point. Verify the foreground window, actual clipboard result, one activation per tap and no stuck modifiers. Repeat with Firefox and external mouse input.
+3. Prove a one-finger slide moves the desktop pointer relatively and one tap clicks the target on the other monitor. Check release, cancellation, multi-touch and unintended touch-to-mouse promotion.
+4. Switch applications, lock a profile, disconnect the secondary display and reconnect at a different scale. Verify automatic matching, recovery and restoration of the saved dock size.
+5. Exercise the same tests on physical Windows with a physical touchscreen before accepting focus and gesture parity. Only then finalize the UI toolkit and estimate the remaining editor, installer and desktop-specific work.

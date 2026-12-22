@@ -1,0 +1,49 @@
+# Macro Deck
+
+Macro Deck is an on-screen macropad for touchscreens and desktop displays. It keeps shortcuts near your hand while the application you’re using keeps keyboard focus. Open Files and the dock can show folder navigation and file actions. Switch to a browser and the same space can show tab controls.
+
+## Goals
+
+- Make everyday actions easy to reach with large buttons, keyboard navigation and a configurable touch trackpad.
+- Follow the focused application automatically, with a lock for workflows that span several windows.
+- Keep shared controls visible across profiles. Let people customize layouts and exchange profiles after reviewing their actions.
+
+## Choose a desktop
+
+| Platform | What to expect |
+| --- | --- |
+| GNOME Shell 51 on Wayland | Shell extension, Rust daemon, GTK editor, touch gestures and desktop actions |
+| Hyprland 0.57+ on Wayland | Experimental Quickshell panel with profiles and window controls. Touch gestures and inline groups are pending. |
+| Windows 11 x64 | Native preview with reserved dock space, settings, File Explorer and Edge profiles. See [Windows features and limits](docs/WINDOWS.md). |
+
+## Install on Linux
+
+Use a regular desktop account in a Wayland session. Check the [runtime requirements](packaging/INSTALL.md#runtime-requirements), including GTK, the desktop frontend and the input service for shortcuts.
+
+Get the Linux archive for your architecture and its matching checksum from a release, or [build them from source](Development.md#linux-build). In a directory containing one archive and its checksum, run
+
+```sh
+sha256sum -c macro-deck-*.tar.gz.sha256
+tar -xzf macro-deck-*.tar.gz
+cd macro-deck-v*-linux-*/
+./install.py --check
+./install.py
+```
+
+Continue only if the checksum and dependency checks pass. The installer preserves existing settings. On GNOME, sign out and back in, then run `gnome-extensions enable macro-deck@local`. On Hyprland the launcher starts the panel.
+
+Try `~/.local/bin/macro-deck --mock` first. The dock simulates actions while settings and pin edits still save. Stop it with Ctrl+C and run `~/.local/bin/macro-deck` to enable real actions. See [installation and removal](packaging/INSTALL.md) for troubleshooting.
+
+## Install on Windows
+
+Run the Windows x64 setup executable from a trusted release and confirm installation for your account. Launch **Macro Deck** from Start. The Windows preview sends real input. Try it first with disposable text in Notepad. See [installer details](packaging/windows/README.md) for upgrades and removal.
+
+## Set up your dock
+
+On GNOME, open **Settings → Open editor**. On Windows, open **Settings**. Use **Profiles** to edit buttons and **Exchange** to import a `.macrodeck` archive. Review actions before approving a profile. Choose **Automatic** to follow the active application.
+
+- [Wayland controls, profiles and diagnostics](docs/USAGE.md)
+- [Optional profiles, including GNOME Files](docs/USAGE.md#optional-application-profiles)
+- [Create and share profiles](community/README.md)
+- [Report a problem](BUGS.md)
+- [Build, test and cross-compile](Development.md) · [Project specification](SPECIFICATION.md)

@@ -1,0 +1,17 @@
+{
+  "window_rules": [
+    {"match_desktop": "^org[.]gnome[.]TextEditor[.]desktop$", "root_panel": "community_text_editor"},
+    {"match_app": "^org[.]gnome[.]TextEditor$", "root_panel": "community_text_editor"}
+  ],
+  "panels": {
+    "community_text_editor": {
+      "title": "Text Editor",
+      "buttons": [
+        {"id":"editor_new","label":"New","description":"Open a new document","icon":"document-new-symbolic","action":{"type":"shortcut","combo":"Ctrl+N"}},
+        {"id":"editor_save","label":"Save","description":"Save the current document","icon":"icons/save.svg","action":{"type":"shortcut","combo":"Ctrl+S"}},
+        {"id":"editor_find","label":"Find","icon":"edit-find-symbolic","action":{"type":"shortcut","combo":"Ctrl+F"}},
+        {"id":"editor_undo","label":"Undo","icon":"edit-undo-symbolic","action":{"type":"shortcut","combo":"Ctrl+Z"}}
+      ]
+    }
+  }
+}

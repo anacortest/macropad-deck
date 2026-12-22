@@ -1,0 +1,26 @@
+/target
+__pycache__/
+
+# Local configuration, credentials, reports and release artifacts
+/.env
+/.env.*
+/config.json
+/pins.json
+/config/config.json
+/config/pins.json
+/reports/
+/logs/
+*.log
+*.jsonl
+*.pem
+*.key
+*.pfx
+*.p12
+*.macrodeck
+*.tar.gz
+*.tar.gz.sha256
+*.shell-extension.zip
+*.exe
+*.exe.sha256
+*.qcow2
+*.iso
