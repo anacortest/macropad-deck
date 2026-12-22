@@ -7,7 +7,7 @@
 #define TITLE L"Macro Deck Setup"
 #define KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\MacroDeck-30C063EE"
 #define APP_NAME L"Macro Deck"
-static WCHAR folder[MAX_PATH], app[MAX_PATH], remover[MAX_PATH], link[MAX_PATH];
+static WCHAR folder[MAX_PATH], app[MAX_PATH], remover[MAX_PATH], license_path[MAX_PATH], link[MAX_PATH];
 static int error(LPCWSTR message) {
     MessageBoxW(NULL, message, TITLE, MB_ICONERROR);
     return 1;
@@ -19,6 +19,7 @@ static BOOL paths(void) {
         SUCCEEDED(StringCchPrintfW(folder,MAX_PATH,L"%s\\Programs\\Macro Deck",local)) &&
         SUCCEEDED(StringCchPrintfW(app,MAX_PATH,L"%s\\MacroDeck.exe",folder)) &&
         SUCCEEDED(StringCchPrintfW(remover,MAX_PATH,L"%s\\Uninstall.exe",folder)) &&
+        SUCCEEDED(StringCchPrintfW(license_path,MAX_PATH,L"%s\\LICENSE.txt",folder)) &&
         SUCCEEDED(StringCchPrintfW(link,MAX_PATH,L"%s\\Macro Deck.lnk",programs));
 }
 #ifdef REMOVE_APP
@@ -28,7 +29,7 @@ static BOOL remove_file(LPCWSTR name) {
 static int setup(void) {
     if (MessageBoxW(NULL,L"Remove Macro Deck for this user?\n\nYour profiles and settings will be kept.",
                     TITLE,MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES) return 0;
-    if (!remove_file(app) || !remove_file(link))
+    if (!remove_file(app) || !remove_file(license_path) || !remove_file(link))
         return error(L"Could not remove Macro Deck. Close the dock and try again.");
     // Running images cannot be deleted in place. Move the small helper to
     // the user's temporary workspace, where normal temp cleanup can remove it.
@@ -97,6 +98,7 @@ static int setup(void) {
     WCHAR prompt[768];
     StringCchPrintfW(prompt,ARRAYSIZE(prompt),
         L"Install Macro Deck " APP_VERSION L" for this user?\n\n%s\n\n"
+        L"Licensed under GPL-3.0-or-later. See LICENSE.txt in the installation folder.\n\n"
         L"Setup will add a Start menu shortcut and keep your profiles and settings.",folder);
     if (MessageBoxW(NULL,prompt,TITLE,MB_OKCANCEL|MB_ICONINFORMATION)!=IDOK) return 0;
     if (FindWindowW(L"MacroDeckDock",NULL))
@@ -107,13 +109,15 @@ static int setup(void) {
     if (status!=ERROR_SUCCESS || lstrcmpiW(existing,folder)) {
         if (GetFileAttributesW(app)!=INVALID_FILE_ATTRIBUTES ||
             GetFileAttributesW(remover)!=INVALID_FILE_ATTRIBUTES ||
+            GetFileAttributesW(license_path)!=INVALID_FILE_ATTRIBUTES ||
             GetFileAttributesW(link)!=INVALID_FILE_ATTRIBUTES)
             return error(L"Another application already uses the Macro Deck program or shortcut path. No files were replaced.");
     }
     int result=SHCreateDirectoryExW(NULL,folder,NULL);
     if (result!=ERROR_SUCCESS && result!=ERROR_ALREADY_EXISTS)
         return error(L"Cannot create the installation folder.");
-    if (!extract(101,app) || !extract(102,remover) || !register_app() || !shortcut())
+    if (!extract(101,app) || !extract(102,remover) || !extract(103,license_path) ||
+        !register_app() || !shortcut())
         return error(L"Installation incomplete. Check free space and folder permissions, then run Setup again.");
     if (MessageBoxW(NULL,L"Macro Deck is installed. Launch it now?",TITLE,MB_YESNO|MB_ICONQUESTION)==IDYES &&
         (INT_PTR)ShellExecuteW(NULL,L"open",app,NULL,folder,SW_SHOWNORMAL)<=32)

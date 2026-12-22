@@ -46,7 +46,7 @@ def install():
         return
     for name in ("macro-deckd","macro-deckctl","macro-deck"):
         copy(source/"bin"/name,bindir/name)
-    for name in ("editor/settings.py","editor/profiles.py","hyprland/shell.qml"):
+    for name in ("LICENSE","editor/settings.py","editor/profiles.py","hyprland/shell.qml"):
         copy(source/name,data/name)
     if not config.exists():
         copy(source/"example.json",config)

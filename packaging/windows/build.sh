@@ -20,6 +20,7 @@ trap 'rm -rf "$stage"' EXIT
 x86_64-w64-mingw32-strip --strip-debug -o "$stage/MacroDeck.exe" "$exe"
 name="MacroDeck-$version-windows-x64-setup.exe"
 src="$PWD/packaging/windows"
+cp LICENSE "$stage/LICENSE.txt"
 (
     cd "$stage"
     printf '#define APP_VERSION "%s"\n#define FILE_VERSION %s,0\n' "$version" "${version//./,}" > version.h

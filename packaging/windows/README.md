@@ -16,4 +16,4 @@ cd target/windows-installer
 sha256sum -c *.sha256
 ```
 
-To package a previously built Windows release with local paths remapped (source `packaging/release-paths.sh` before compiling), pass its executable path as the only argument to the script. Use an executable matching the version of the Windows crate in this checkout. Only the executable and the uninstall helper are embedded. The installer does not include local settings, logs or VM files.
+To package a previously built Windows release with local paths remapped (source `packaging/release-paths.sh` before compiling), pass its executable path as the only argument to the script. Use an executable matching the version of the Windows crate in this checkout. The installer includes the executable, uninstall helper and GPL license text. The installer does not include local settings, logs or VM files.

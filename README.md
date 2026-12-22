@@ -47,3 +47,7 @@ On GNOME, open **Settings → Open editor**. On Windows, open **Settings**. Use 
 - [Create and share profiles](community/README.md)
 - [Report a problem](BUGS.md)
 - [Build, test and cross-compile](Development.md) · [Project specification](SPECIFICATION.md)
+
+## License
+
+Macro Deck can be redistributed and modified under the [GNU General Public License](LICENSE), version 3 or any later version (`GPL-3.0-or-later`). The [example text editor profile and its icon](community/text-editor/LICENSE) retain their CC0 1.0 dedication.

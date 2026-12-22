@@ -4,7 +4,7 @@
 
 Use the clean `macro-deck` repository and the separate `macro-deck-nautilus` repository. These commands assume the two directories are siblings. Keep any private development history and local backup bundles outside them.
 
-1. Review the files, author address and history in each repository. The initial snapshots each have one commit. Decide which license to offer before inviting reuse. The sample profile's CC0 notice applies only to that example.
+1. Review the files, author address and history in each repository. Confirm that the GPL-3.0-or-later license and packaging changes are committed in both repositories. The sample profile's CC0 notice applies only to that example.
 2. On GitHub, [create two empty repositories](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) named `macro-deck` and `macro-deck-nautilus`. Leave GitHub's README, .gitignore and license initialization unchecked. Start private if you want to review the hosted files before making them public.
 3. In each local directory, run the checks below. Confirm the branch, source files, commits and any existing remotes. Inspect the output for credentials, machine paths, personal data and build products.
 
@@ -63,4 +63,4 @@ For native [GitHub Sponsors](https://docs.github.com/en/sponsors/receiving-spons
 }
 ```
 
-This metadata is for the extension listing. It does not add a button to the dock. Before submitting to [GNOME Extensions](https://extensions.gnome.org/upload/), choose a compatible license, provide the public project URL and review the extension archive. The current per-user package includes Python editor scripts and depends on a separate daemon. GNOME restricts external scripts and forbids bundled binary executables. Plan a separate extension-only distribution, keeping the editor and daemon independently installed, and test the resulting integration. Check [metadata fields](https://gjs.guide/extensions/overview/anatomy.html#donations) and the [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html) before submitting.
+This metadata is for the extension listing. It does not add a button to the dock. Before submitting to [GNOME Extensions](https://extensions.gnome.org/upload/), include the GPL license, provide the public project URL and review the extension archive. The current per-user package includes Python editor scripts and depends on a separate daemon. GNOME restricts external scripts and forbids bundled binary executables. Plan a separate extension-only distribution, keeping the editor and daemon independently installed, and test the resulting integration. Check [metadata fields](https://gjs.guide/extensions/overview/anatomy.html#donations) and the [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html) before submitting.

@@ -18,7 +18,7 @@ out=$stage/$name
 mkdir -p "$out"/{bin,editor,hyprland}
 install -m755 target/release/macro-deck{d,ctl} packaging/macro-deck "$out/bin/"
 install -m755 packaging/install.py "$out/"
-cp config/example.json target/macro-deck@local.shell-extension.zip packaging/INSTALL.md "$out/"
+cp LICENSE config/example.json target/macro-deck@local.shell-extension.zip packaging/INSTALL.md "$out/"
 uname -m > "$out/arch.txt"
 cp frontends/gnome/{profiles,settings}.py "$out/editor/"
 cp frontends/hyprland/shell.qml "$out/hyprland/"

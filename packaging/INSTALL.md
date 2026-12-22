@@ -1,5 +1,7 @@
 # Macro Deck per-user preview
 
+Macro Deck is distributed under the GNU GPL version 3 or later (`GPL-3.0-or-later`). See `LICENSE` in the archive.
+
 Build with `bash packaging/build.sh` from the source tree. You need Rust 2024 edition with Cargo, a C linker, Python 3, GNOME extension tools, GNU binutils, zip, tar, gzip and sha256sum. The build uses Cargo.lock and includes both desktop frontends, the CLI, daemon, GTK editor and sample configuration. It does not install system packages.
 
 ## Runtime requirements

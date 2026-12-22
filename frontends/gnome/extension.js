@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import Clutter from 'gi://Clutter';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 import * as AltTab from 'resource:///org/gnome/shell/ui/altTab.js';
