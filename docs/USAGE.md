@@ -40,13 +40,15 @@ Use the fixed toolbar to return Home, go Back, open settings or lock the current
 
 ### Optional application profiles
 
-Fresh installations use the desktop profile until an application profile matches. Each optional profile has its own repository and installer file.
+Open a repository below and follow its build instructions. Each suite provides a separate file for each application. Choose one icon theme per application when both GNOME and Windows packages are available.
 
-| Application | Repository | Package |
-| --- | --- | --- |
-| GNOME Files (Nautilus) | `macro-deck-nautilus` | `nautilus.macrodeck` |
-| Firefox | `macro-deck-firefox` | `firefox.macrodeck` |
-| Visual Studio Code | `macro-deck-vscode` | `vscode.macrodeck` |
+| Profile repository | Packages |
+| --- | --- |
+| [GNOME Files (Nautilus)](https://github.com/anacortest/macropad-nautilus) | `nautilus.macrodeck` |
+| [Firefox](https://github.com/anacortest/macropad-firefox) | `firefox.macrodeck` |
+| [Visual Studio Code](https://github.com/anacortest/macropad-vscode) | `vscode.macrodeck` |
+| [Microsoft Office](https://github.com/anacortest/macropad-office) | `word.macrodeck`, `excel.macrodeck`, `powerpoint.macrodeck` |
+| [LibreOffice](https://github.com/anacortest/macropad-libreoffice) | `writer.macrodeck`, `calc.macrodeck`, `impress.macrodeck` |
 
 Under **Settings → Open editor → Exchange**, import the file, review the shortcuts and approve installation. Choose **Automatic** to follow the focused application. For example, to install VS Code from the terminal, review `macro-deckctl import-profile vscode.macrodeck` and repeat with `--approve` to install. Its Command Palette button sends Ctrl+Shift+P.
 

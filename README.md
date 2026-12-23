@@ -1,5 +1,7 @@
 # Macro Deck
 
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-003087?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=B9X7MVK25XRS6)
+
 Macro Deck is an on-screen macropad for touchscreens and desktop displays. It keeps shortcuts near your hand while the application you’re using keeps keyboard focus. Open Files and the dock can show folder navigation and file actions. Switch to a browser and the same space can show tab controls.
 
 ![Macro Deck on GNOME expands the Workspaces menu, switches from Files to Firefox, hides button labels and shows two-finger scrolling.](docs/media/macro-deck.gif)
@@ -49,10 +51,21 @@ Run the Windows x64 setup executable from a trusted release and confirm installa
 On GNOME, open **Settings → Open editor**. On Windows, open **Settings**. Use **Profiles** to edit buttons and **Exchange** to import a `.macrodeck` archive. Review actions before approving a profile. Choose **Automatic** to follow the active application.
 
 - [Wayland controls, profiles and diagnostics](docs/USAGE.md)
-- [Optional profiles, including GNOME Files](docs/USAGE.md#optional-application-profiles)
 - [Create and share profiles](community/README.md)
 - [Report a problem](BUGS.md)
 - [Build, test and cross-compile](Development.md) · [Project specification](SPECIFICATION.md)
+
+## Optional application profiles
+
+| Profile repository | Shortcuts |
+| --- | --- |
+| [GNOME Files (Nautilus)](https://github.com/anacortest/macropad-nautilus) | Folder navigation, tabs and hidden files |
+| [Firefox](https://github.com/anacortest/macropad-firefox) | Tabs, bookmarks, Reader View and zoom |
+| [Visual Studio Code](https://github.com/anacortest/macropad-vscode) | Command Palette |
+| [Microsoft Office](https://github.com/anacortest/macropad-office) | Word, Excel and PowerPoint |
+| [LibreOffice](https://github.com/anacortest/macropad-libreoffice) | Writer, Calc and Impress |
+
+Follow each repository’s instructions to build the files, then [import the profiles](docs/USAGE.md#optional-application-profiles) you want to use.
 
 ## License
 
