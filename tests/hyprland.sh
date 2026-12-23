@@ -40,7 +40,7 @@ s=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM)
 s.bind(os.path.join(os.environ["HOME"],".ydotool_socket"))
 time.sleep(60)' &
 input=$!
-version=$(python3 -c 'import json;print(json.load(open("frontends/gnome/metadata.json"))["version"])')
+version=$(cat packaging/version)
 name=macro-deck-v$version-linux-$(uname -m)
 tar -C "$HOME" -xzf "target/$name.tar.gz"
 "$HOME/$name/install.py" --check

@@ -108,6 +108,29 @@ Use a Windows 11 x64 PC or a VM with UEFI, virtual TPM 2.0 and licensed media. C
 
 Validate hardware touch separately. A QEMU mouse tablet cannot supply independent touch contacts. If using [USB passthrough](https://libvirt.org/formatdomain.html#host-device-assignment), verify the device association before detaching anything from the host. Test scaling, reconnects and multi-display placement with the intended hardware.
 
+## Release builds
+
+Set `packaging/version` to the release identifier without the leading v. The GNOME extension revision remains independent. Build Linux on native x86-64 and ARM64 runners with `bash packaging/build.sh`, then use [appimagetool](https://github.com/AppImage/appimagetool) for the corresponding AppImage. Specify the path to the host appimagetool binary and a verified [type 2 runtime](https://github.com/AppImage/type2-runtime) matching the target CPU. With the runtime omitted the tool may download one automatically.
+
+```sh
+export APPIMAGETOOL=/path/to/appimagetool
+export APPIMAGETOOL_RUNTIME_FILE=/path/to/runtime-$(uname -m)
+bash packaging/appimage/build.sh
+bash tests/appimage.sh
+```
+
+For cross-compilation, build the host Linux packages first so that the native CLI can validate the sample. With the ARM64 Rust standard library, GCC cross-linker and target sysroot available, use
+
+```sh
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+LINUX_TARGET=aarch64-unknown-linux-gnu bash packaging/build.sh
+APPIMAGETOOL_RUNTIME_FILE=/path/to/runtime-aarch64 bash packaging/appimage/build.sh aarch64
+```
+
+Run the native AppImage test on each target before release. It extracts the image and exercises mock IPC with temporary settings. Check the glibc versions in both archives against the release notes. The AppImage uses the same system services and Python stack as the tarball.
+
+Build Windows with `bash packaging/windows/build.sh`. Gather the Linux archives, AppImages and extension ZIP in `target/` and the Windows installer and portable ZIP in `target/windows-installer/`. Run `bash packaging/collect.sh` and `python3 tests/release.py`. The release directory is `target/releases/v<version>/`. Attach its seven assets and SHA256SUMS to the GitHub prerelease and use [the release notes](packaging/RELEASE.md). The extension ZIP is for manual installation, separate from GNOME review.
+
 ## Release checks
 
 Build from a clean checkout with the committed lockfile. Both packaging scripts source `packaging/release-paths.sh` to replace build paths and reject binaries containing the current home or build directory. Review the final artifacts for local identifiers and secrets before distributing them. Check each checksum from the directory containing its artifact. Publish only tested files and state the supported platforms, known limitations and signing status. See [Publishing](docs/PUBLISHING.md).

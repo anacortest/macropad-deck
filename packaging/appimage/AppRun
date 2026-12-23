@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+"""Run the bundled launcher without assuming a persistent AppImage mount."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parent
+bin_dir = root / "usr/bin"
+data = root / "usr/share/macro-deck"
+os.environ["MACRO_DECK_DATA"] = str(data)
+args = sys.argv[1:]
+if args == ["--install-gnome-extension"]:
+    subprocess.run(["gnome-extensions", "install", "--force",
+                    data / "macro-deck@local.shell-extension.zip"], check=True)
+    print("Sign out and back in, then run gnome-extensions enable macro-deck@local")
+    sys.exit(0)
+if args[:1] == ["--ctl"]:
+    os.execv(bin_dir / "macro-deckctl", ["macro-deckctl", *args[1:]])
+if args == ["--help"]:
+    print("""Macro Deck
+  --install-gnome-extension  Install or replace the bundled GNOME extension
+  --check                    Check runtime dependencies
+  --mock                     Simulate actions
+  --ctl COMMAND              Run the bundled CLI
+  No arguments               Run with real desktop actions""")
+    sys.exit(0)
+
+if not any(flag in args for flag in ("--config", "--check", "--check-install")):
+    config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "macro-deck/config.json"
+    if not config.exists():
+        config.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=config.parent) as tmp:
+            tmp.write((data / "example.json").read_bytes())
+            tmp.flush()
+            try:
+                os.link(tmp.name, config)
+            except FileExistsError:
+                pass
+os.execv(bin_dir / "macro-deck", ["macro-deck", *args])

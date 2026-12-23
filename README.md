@@ -20,10 +20,12 @@ Macro Deck is an on-screen macropad for touchscreens and desktop displays. It ke
 
 Use a regular desktop account in a Wayland session. Check the [runtime requirements](packaging/INSTALL.md#runtime-requirements), including GTK, the desktop frontend and the input service for shortcuts.
 
-Get the Linux archive for your architecture and its matching checksum from a release, or [build them from source](Development.md#linux-build). In a directory containing one archive and its checksum, run
+Download the AppImage or tarball for your architecture and the release’s `SHA256SUMS`. See [the beta release guide](packaging/RELEASE.md) for AppImage setup and GNOME extension installation.
+
+For the tarball, run these commands from a directory containing only the selected archive and `SHA256SUMS`. If you [build locally](Development.md#linux-build), use `sha256sum -c macro-deck-*.tar.gz.sha256` for the individual checksum instead.
 
 ```sh
-sha256sum -c macro-deck-*.tar.gz.sha256
+sha256sum --check --ignore-missing SHA256SUMS
 tar -xzf macro-deck-*.tar.gz
 cd macro-deck-v*-linux-*/
 ./install.py --check
@@ -36,7 +38,7 @@ Try `~/.local/bin/macro-deck --mock` first. The dock simulates actions while set
 
 ## Install on Windows
 
-Run the Windows x64 setup executable from a trusted release and confirm installation for your account. Launch **Macro Deck** from Start. The Windows preview sends real input. Try it first with disposable text in Notepad. See [installer details](packaging/windows/README.md) for upgrades and removal.
+Run the Windows x64 setup executable from a trusted release and confirm installation for your account. Launch **Macro Deck** from Start. For a portable copy, extract the Windows ZIP and run `MacroDeck.exe`. The Windows preview sends real input. Try it first with disposable text in Notepad. See [installer details](packaging/windows/README.md) for upgrades and removal.
 
 ## Set up your dock
 

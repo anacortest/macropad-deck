@@ -21,10 +21,10 @@ On Arch the common packages include gtk3, gtk4, libadwaita, python-gobject and y
 
 ## Install
 
-Download the archive and its adjacent checksum. In a directory containing one release, run
+Download the archive and SHA256SUMS. For a local build, check the individual .sha256 file instead. In a directory containing only the chosen archive and release checksum list, run
 
 ```sh
-sha256sum -c macro-deck-*.tar.gz.sha256
+sha256sum --check --ignore-missing SHA256SUMS
 tar -xzf macro-deck-*.tar.gz
 cd macro-deck-v*-linux-*/
 ./install.py --check

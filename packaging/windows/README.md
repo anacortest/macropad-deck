@@ -6,9 +6,13 @@ The installer writes to `%LOCALAPPDATA%\Programs\Macro Deck`, creates a Start me
 
 To uninstall, close the dock and select **Settings → Apps → Installed apps → Macro Deck → Uninstall**. Profiles, pins and settings remain in `%LOCALAPPDATA%\MacroDeck`. Windows temporary storage may retain the small uninstall helper until cleanup.
 
+## Portable ZIP
+
+Extract the ZIP into its own folder and start `MacroDeck.exe`. No installation or registration is required. Preferences still live in `%LOCALAPPDATA%\MacroDeck`. Run only one instance of the dock. Delete the extracted folder to remove the portable build.
+
 ## Build on Linux
 
-With Rust's x86_64-pc-windows-gnu target and MinGW-w64 GCC, binutils and windres available, run the following from the repository root.
+With zip, Rust's x86_64-pc-windows-gnu target and MinGW-w64 GCC, binutils and windres available, run the following from the repository root.
 
 ```sh
 packaging/windows/build.sh

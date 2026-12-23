@@ -5,7 +5,7 @@
 Use the clean `macro-deck` repository and the separate `macro-deck-nautilus` repository. These commands assume the two directories are siblings. Keep any private development history and local backup bundles outside them.
 
 1. Review the files, author address and history in each repository. Confirm that the GPL-3.0-or-later license and packaging changes are committed in both repositories. The sample profile's CC0 notice applies only to that example.
-2. On GitHub, [create two empty repositories](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) named `macro-deck` and `macro-deck-nautilus`. Leave GitHub's README, .gitignore and license initialization unchecked. Start private if you want to review the hosted files before making them public.
+2. On GitHub, [create two empty repositories](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) named `macropad-deck` and `macro-deck-nautilus`. Leave GitHub's README, .gitignore and license initialization unchecked. Start private if you want to review the hosted files before making them public.
 3. In each local directory, run the checks below. Confirm the branch, source files, commits and any existing remotes. Inspect the output for credentials, machine paths, personal data and build products.
 
 ```sh
@@ -19,7 +19,7 @@ git ls-files
 
 ```sh
 owner=YOUR_GITHUB_OWNER
-git -C macro-deck remote add origin "https://github.com/$owner/macro-deck.git"
+git -C macro-deck remote add origin "https://github.com/$owner/macropad-deck.git"
 git -C macro-deck push -u origin main
 git -C macro-deck-nautilus remote add origin "https://github.com/$owner/macro-deck-nautilus.git"
 git -C macro-deck-nautilus push -u origin main
@@ -27,7 +27,11 @@ git -C macro-deck-nautilus push -u origin main
 
 If an origin already exists, verify its URL before pushing. If GitHub reports unrelated history, check the destination instead of forcing the push. Review both repositories in the browser. Continue development in the published checkouts to keep the histories separate.
 
-## First release
+## Release assets
+
+From the main repository follow the [build matrix](../Development.md#release-builds). Run `python3 tests/release.py` to check the assembled set. For the main project select the existing annotated tag, paste [the release notes](../packaging/RELEASE.md), mark the beta as a prerelease and attach all eight files in `target/releases/v<version>/`. The binaries stay out of source control. The separate extension ZIP is for manual installation.
+
+## Profile release
 
 From the same parent directory, follow [Development](../Development.md) to test and package the main project. Build the profile against the release binaries.
 
@@ -40,7 +44,7 @@ python3 test.py ../macro-deck/config/example.json
 sha256sum nautilus.macrodeck > nautilus.macrodeck.sha256
 ```
 
-In each repository choose **Releases → Draft a new release**. Create a tag for the tested commit, describe requirements and limitations and mark previews as prereleases. Upload the Linux tarball and matching checksum to the main release. Add a Windows setup executable and checksum only after testing that exact build. Upload `nautilus.macrodeck` and its checksum to the profile release. The automatically generated source ZIP is different from the installable profile. Check downloads from a clean account. See [GitHub release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
+In the profile repository choose **Releases → Draft a new release**. Create a tag for the tested commit, describe requirements and limitations and mark previews as prereleases. Upload `nautilus.macrodeck` and its checksum to the profile release. The automatically generated source ZIP is different from the installable profile. Check downloads from a clean account. See [GitHub release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
 
 ## Sponsor buttons
 
@@ -58,7 +62,7 @@ For native [GitHub Sponsors](https://docs.github.com/en/sponsors/receiving-spons
 
 ```json
 {
-  "url": "https://github.com/OWNER/macro-deck",
+  "url": "https://github.com/OWNER/macropad-deck",
   "donations": { "kofi": "YOUR_PUBLIC_HANDLE" }
 }
 ```

@@ -2,7 +2,8 @@
 # Package the Windows GNU target from a Linux build host.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-version=$(awk -F'"' '/^version = /{print $2; exit}' crates/macro-deck-windows/Cargo.toml)
+version=$(cat packaging/version)
+numeric=${version%%-*}
 out="$PWD/target/windows-installer"
 mkdir -p "$out"
 source packaging/release-paths.sh
@@ -23,7 +24,7 @@ src="$PWD/packaging/windows"
 cp LICENSE "$stage/LICENSE.txt"
 (
     cd "$stage"
-    printf '#define APP_VERSION "%s"\n#define FILE_VERSION %s,0\n' "$version" "${version//./,}" > version.h
+    printf '#define APP_VERSION "%s"\n#define FILE_VERSION %s,0\n' "$version" "${numeric//./,}" > version.h
     for component in Uninstall Setup; do
         defines=()
         if [[ "$component" == Uninstall ]]; then defines=(-DREMOVE_APP); fi
@@ -34,7 +35,12 @@ cp LICENSE "$stage/LICENSE.txt"
             -lole32 -luuid -lshell32 -ladvapi32
     done
     check_release_paths Setup.exe
+    cp "$src/README.md" INSTALL.md
+    zip -q -X "$stage/portable.zip" MacroDeck.exe LICENSE.txt INSTALL.md
+    mv portable.zip "$out/MacroDeck-$version-windows-x64-portable.zip"
     mv Setup.exe "$out/$name"
 )
 cd "$out"
-sha256sum "$name" | tee "$name.sha256"
+for artifact in "$name" "MacroDeck-$version-windows-x64-portable.zip"; do
+    sha256sum "$artifact" | tee "$artifact.sha256"
+done

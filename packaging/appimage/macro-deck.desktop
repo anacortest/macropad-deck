@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Macro Deck
+Comment=Touch shortcuts for your active window
+Exec=macro-deck
+Icon=macro-deck
+Terminal=false
+Categories=Utility;Accessibility;

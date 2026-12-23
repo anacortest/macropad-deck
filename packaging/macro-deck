@@ -9,7 +9,8 @@ import sys
 import time
 
 bin_dir = Path(__file__).resolve().parent
-data = Path(os.environ.get("XDG_DATA_HOME",Path.home()/".local/share"))/"macro-deck"
+default_data = Path(os.environ.get("XDG_DATA_HOME",Path.home()/".local/share"))/"macro-deck"
+data = Path(os.environ.get("MACRO_DECK_DATA", default_data))
 daemon = bin_dir/"macro-deckd"
 if any(arg in sys.argv for arg in ("--headless", "--check", "--check-install")):
     os.execv(daemon,[daemon,*sys.argv[1:]])
