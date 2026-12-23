@@ -2,6 +2,10 @@
 
 Macro Deck is an on-screen macropad for touchscreens and desktop displays. It keeps shortcuts near your hand while the application you’re using keeps keyboard focus. Open Files and the dock can show folder navigation and file actions. Switch to a browser and the same space can show tab controls.
 
+![Macro Deck on GNOME expands the Workspaces menu, switches from Files to Firefox, hides button labels and shows two-finger scrolling.](docs/media/macro-deck.gif)
+
+*This GNOME demo uses the optional Files and Firefox profiles. [Learn how to use the dock](docs/USAGE.md).*
+
 ## Goals
 
 - Make everyday actions easy to reach with large buttons, keyboard navigation and a configurable touch trackpad.
