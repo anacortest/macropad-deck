@@ -692,6 +692,8 @@ pub fn combo(s: &str) -> R<Vec<u16>> {
             "backspace" => 14,
             "delete" => 111,
             "home" => 102,
+            "`" => 41,
+            "\\" => 43,
             "end" => 107,
             "f11" => 87,
             "f12" => 88,
@@ -823,6 +825,8 @@ mod tests {
     #[test]
     fn key_codes() {
         assert_eq!(combo("Ctrl+Shift+P").unwrap(), vec![29, 42, 25]);
+        assert_eq!(combo("Ctrl+Shift+`").unwrap(), vec![29, 42, 41]);
+        assert_eq!(combo("Ctrl+\\").unwrap(), vec![29, 43]);
         assert!(combo("Alt+Unknown").is_err());
     }
 }

@@ -169,6 +169,8 @@ fn key(k: &str) -> R<u16> {
         "backspace" => 8,
         "delete" => 46,
         "home" => 36,
+        "`" => 192,
+        "\\" => 220,
         "end" => 35,
         "space" => 32,
         "volumeup" => 175,
