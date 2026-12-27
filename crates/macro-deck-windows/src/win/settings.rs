@@ -404,9 +404,11 @@ impl Draft {
                 button(40, 303, 36, 80, "Export...");
                 button(41, 390, 36, 80, "Import...");
                 label(
-                    70,
-                    "Export the selected profile as a .macrodeck file. To import, review the profile rules and commands before choosing Install.",
+                    62,
+                    "Extract the suite ZIP first. Browse for a .macrodeck file or paste its full path below.",
                 );
+                control(FIELD, 91, 120, 84, 260, 17, "", false);
+                button(48, 390, 83, 80, "Import path");
                 title(115, "Restore defaults");
                 label(
                     140,
@@ -543,6 +545,16 @@ impl Draft {
                     }
                 }
                 40 | 41 => self.model.exchange(id == 40)?,
+                48 => {
+                    let mut buf = vec![0u16; 32768];
+                    unsafe { pref_read(91, FIELD, buf.as_mut_ptr(), buf.len() as i32) };
+                    let input = decode(&buf);
+                    let path = PathBuf::from(input.trim().trim_matches('"'));
+                    if !path.is_absolute() || !path.is_file() {
+                        return Err("Paste the full path of an existing profile file.".into());
+                    }
+                    self.model.import_file(&path)?;
+                }
                 42..=44 | 46..=47 => {
                     exchange::restore(
                         &mut self.model,

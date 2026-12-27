@@ -559,7 +559,8 @@ struct Form {
 }
 unsafe extern "C" {
     fn edit_form(form: *mut Form) -> bool;
-    fn bundle_path(path: *mut u16, save: bool) -> bool;
+    fn bundle_path(path: *mut u16, capacity: u32, save: bool) -> bool;
+    fn reveal_export(path: *const u16, message: *const u16) -> bool;
 }
 fn decode(s: &[u16]) -> String {
     String::from_utf16_lossy(s.split(|c| *c == 0).next().unwrap_or_default())
@@ -594,26 +595,45 @@ fn form(mode: i32, name: &str, icon: &str, action: &str) -> R<Option<(String, St
 }
 impl Model {
     fn exchange(&mut self, save: bool) -> R<()> {
-        let mut path = [0u16; 1024];
-        if !unsafe { bundle_path(path.as_mut_ptr(), save) } {
+        let mut path = vec![0u16; 32768];
+        if save {
+            fill("Profile.macrodeck", &mut path)?;
+        }
+        if !unsafe { bundle_path(path.as_mut_ptr(), path.len() as u32, save) } {
             return Ok(());
         }
         let path = PathBuf::from(decode(&path));
         if save {
+            let path = crate::exchange::export_path(path);
             crate::exchange::export(
                 self.deck.config(),
                 text(&self.snapshot()["stack"][0]),
                 &path,
-            )?;
-            self.status = "Profile exported".into();
-        } else {
-            let (cfg, meta, data) = crate::exchange::review(self, &path)?;
-            let info =
-                serde_json::to_string_pretty(&json!({"manifest":meta,"profile":data})).unwrap();
-            if form(2, text(&meta["root"]), text(&meta["author"]), &info)?.is_some() {
-                self.save(cfg)?;
-                self.status = "Profile installed".into()
+            )
+            .map_err(|e| format!("Cannot export to {}. {e}", path.display()))?;
+            self.status = format!("Exported {}", path.display());
+            let message = wide(&format!(
+                "Saved to {}\n\nShow in File Explorer?",
+                path.display()
+            ));
+            if unsafe { reveal_export(wide(&path.to_string_lossy()).as_ptr(), message.as_ptr()) } {
+                Command::new("explorer.exe")
+                    .arg("/select,")
+                    .arg(&path)
+                    .spawn()
+                    .map_err(|e| format!("Saved, but could not open Explorer. {e}"))?;
             }
+        } else {
+            return self.import_file(&path);
+        }
+        Ok(())
+    }
+    fn import_file(&mut self, path: &std::path::Path) -> R<()> {
+        let (cfg, meta, data) = crate::exchange::review(self, path)?;
+        let info = serde_json::to_string_pretty(&json!({"manifest":meta,"profile":data})).unwrap();
+        if form(2, text(&meta["root"]), text(&meta["author"]), &info)?.is_some() {
+            self.save(cfg)?;
+            self.status = "Profile staged. Choose Save changes to install.".into();
         }
         Ok(())
     }

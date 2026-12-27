@@ -156,6 +156,28 @@ fn portable(c: &V, id: &str) -> R<(V, V)> {
     }
     Ok((manifest, json!({"panels":panels,"window_rules":rules})))
 }
+// Keep dotted names intact and never rely on the dialog to append a long extension.
+pub fn export_path(mut path: std::path::PathBuf) -> std::path::PathBuf {
+    if !path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("macrodeck"))
+    {
+        path.as_mut_os_string().push(".macrodeck");
+    }
+    path
+}
+
+#[test]
+fn export_names() {
+    for (input, expected) in [
+        ("My profile", "My profile.macrodeck"),
+        ("Éditeur.v2", "Éditeur.v2.macrodeck"),
+        ("Word.MACRODECK", "Word.MACRODECK"),
+    ] {
+        assert_eq!(export_path(input.into()), Path::new(expected));
+    }
+}
+
 pub fn export(c: &V, id: &str, dest: &Path) -> R<()> {
     let (meta, data) = portable(c, id)?;
     let dir = std::env::temp_dir().join(format!(
@@ -328,5 +350,29 @@ fn file_roundtrip() {
     assert!(review(&m, &path).is_err());
     restore(&mut m, "all").unwrap();
     assert_eq!(m.deck.profiles().len(), 5);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+#[ignore = "set MACRO_DECK_TEST_PROFILES to an extracted suite's windows directory"]
+fn suite_roundtrip() {
+    let source = std::path::PathBuf::from(std::env::var_os("MACRO_DECK_TEST_PROFILES").unwrap());
+    let dir = std::env::temp_dir().join(format!("deck suite É-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let mut m = Model::open(dir.join("config.json")).unwrap();
+    let mut count = 0;
+    for file in fs::read_dir(source).unwrap() {
+        let path = file.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "macrodeck") {
+            continue;
+        }
+        let (cfg, meta, data) = review(&m, &path).unwrap();
+        m.save(cfg).unwrap();
+        let exported = export_path(dir.join(format!("Profile {count}.v1")));
+        export(m.deck.config(), text(&meta["root"]), &exported).unwrap();
+        assert_eq!(member(&exported, "profile.json").unwrap(), data);
+        count += 1;
+    }
+    assert!(count > 0);
     fs::remove_dir_all(dir).unwrap();
 }

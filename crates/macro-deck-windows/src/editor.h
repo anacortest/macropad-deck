@@ -1,4 +1,5 @@
 #include <commdlg.h>
+#include <shlobj.h>
 static bool modal;
 struct Form { WCHAR name[256],icon[256],action[16384];int mode; LPCWSTR review; };
 static INT_PTR CALLBACK edit_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
@@ -51,14 +52,32 @@ bool edit_form(struct Form *f){
     modal=was_modal;
     return result==IDOK;
 }
-bool bundle_path(WCHAR *path,bool save){
+bool bundle_path(WCHAR *path,DWORD capacity,bool save){
+    static const WCHAR profiles[]=L"Macro Deck profiles (*.macrodeck)\0*.macrodeck\0";
+    static const WCHAR import_types[]=L"All files (*.*)\0*.*\0Macro Deck profiles (*.macrodeck)\0*.macrodeck\0";
     OPENFILENAMEW dialog={.lStructSize=sizeof(dialog),.hwndOwner=preferences?preferences:window,
-        .lpstrFilter=L"Macro Deck profiles\0*.macrodeck\0\0",.lpstrFile=path,.nMaxFile=1024,
-        .lpstrDefExt=L"macrodeck",.Flags=OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|(save?0:OFN_FILEMUSTEXIST)};
+        .lpstrTitle=save?L"Export Macro Deck profile":L"Import a .macrodeck profile",
+        .lpstrFilter=save?profiles:import_types,.nFilterIndex=1,.lpstrFile=path,.nMaxFile=capacity,
+        .Flags=OFN_EXPLORER|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|(save?0:(OFN_FILEMUSTEXIST|OFN_FORCESHOWHIDDEN))};
     bool was_modal=modal;modal=true;
     bool ok=save?GetSaveFileNameW(&dialog):GetOpenFileNameW(&dialog);
+    DWORD error=ok?0:CommDlgExtendedError();
+    if(error){
+        WCHAR message[128];
+        swprintf(message,128,L"Could not open the file dialog (0x%lX).",error);
+        MessageBoxW(dialog.hwndOwner,message,L"Macro Deck",MB_ICONERROR);
+    }
     modal=was_modal;
     return ok;
+}
+
+bool reveal_export(LPCWSTR path,LPCWSTR message){
+    SHChangeNotify(SHCNE_CREATE,SHCNF_PATHW|SHCNF_FLUSHNOWAIT,path,NULL);
+    bool was_modal=modal;modal=true;
+    int result=MessageBoxW(preferences?preferences:window,message,L"Profile exported",
+        MB_YESNO|MB_ICONINFORMATION);
+    modal=was_modal;
+    return result==IDYES;
 }
 
 struct ButtonForm {
