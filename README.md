@@ -18,7 +18,7 @@ Macro Deck is an on-screen macropad for touchscreens and desktop displays. It ke
 
 | Platform | What to expect |
 | --- | --- |
-| GNOME Shell 51 on Wayland | Shell extension, Rust daemon, GTK editor, touch gestures and desktop actions |
+| GNOME Shell 51 on Wayland | Shell extension, Rust daemon, GTK editor, touch gestures, desktop actions and a GNOME Calendar profile |
 | Hyprland 0.57+ on Wayland | Experimental Quickshell panel with profiles and window controls. Touch gestures and inline groups are pending. |
 | Windows 11 x64 | Native preview with reserved dock space, settings, File Explorer and Edge profiles. See [Windows features and limits](docs/WINDOWS.md). |
 

@@ -24,6 +24,19 @@ def test(root):
     def focus(**attrs):
         api.rpc("focus_window",app_id="test-app",**attrs)
         return json.loads(ctl("inspect-window"))
+    calendar = "gnome_calendar_root"
+    for attrs in [dict(desktop_id="org.gnome.Calendar.desktop"), dict(gtk_id="org.gnome.Calendar"),
+                  dict(app_id="org.gnome.Calendar"), dict(app_id="gnome-calendar"), dict(executable="gnome-calendar")]:
+        api.rpc("focus_window", **attrs)
+        assert api.rpc("inspect_window")["profile"] == calendar
+    codes = {b["id"]: json.loads(ctl("trigger-button", rail, b["id"]))["codes"]
+             for b in cfg["panels"][calendar]["buttons"]}
+    assert len(codes) == 16
+    assert codes["gnome_calendar_previous_view"] == [29, 104]
+    assert codes["gnome_calendar_next_view"] == [29, 109]
+    assert codes["gnome_calendar_shortcuts"] == [29, 42, 53]
+    api.rpc("focus_window", app_id="org.gnome.Shell.CalendarServer")
+    assert api.rpc("inspect_window")["profile"] == "default_root"
     assert focus(desktop_id="other.desktop")["profile"]=="other_root"
     assert focus()["matched_by"]=="app_id"
     ctl("select-profile",rail,"other_root")
@@ -144,6 +157,7 @@ def test(root):
     edited=copy.deepcopy(original)
     edited["panels"]["default_root"]["title"]="Custom desktop"
     edited["panels"]["other_root"]["title"]="Custom other"
+    edited["panels"][calendar]["title"]="Custom calendar"
     edited["globals"]["button_size_px"]=67
     api.rpc("save_config",base=original,config=edited)
     ctl("restore-profile","default_root",fail=True)
@@ -152,11 +166,13 @@ def test(root):
     restored=api.rpc("get_config")
     defaults=api.rpc("defaults")
     assert restored["panels"]["default_root"]==defaults["panels"]["default_root"]
+    assert restored["panels"][calendar]["title"]=="Custom calendar"
     assert restored["panels"]["other_root"]["title"]=="Custom other"
     ctl("restore-profile","community_text_editor","--approve",fail=True)
     ctl("restore-profile","@all","--approve")
     restored=api.rpc("get_config")
-    assert set(defaults["profiles"])=={"default_root"}
+    assert restored["panels"][calendar]==defaults["panels"][calendar]
+    assert set(defaults["profiles"])=={"default_root", calendar}
     assert restored["panels"]["other_root"]==edited["panels"]["other_root"]
     assert restored["panels"]["default_root"]==defaults["panels"]["default_root"]
     for key in ("globals","instances","toolbar","pinned_items"):

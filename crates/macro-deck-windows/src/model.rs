@@ -4,6 +4,12 @@ use std::{fs, path::PathBuf, time::Instant};
 
 fn original() -> V {
     let mut c: V = serde_json::from_str(include_str!("../../../config/example.json")).unwrap();
+    for section in ["panels", "profiles"] {
+        c[section]
+            .as_object_mut()
+            .unwrap()
+            .remove("gnome_calendar_root");
+    }
     c["globals"]["pins_state_path"] = json!("~/AppData/Local/MacroDeck/pins.json");
     c["globals"]["view_mode"] = json!("compact");
     c["globals"]["global_button_size_px"] = json!(48);

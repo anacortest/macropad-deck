@@ -7,8 +7,8 @@ def sample():
     cfg = json.loads(Path("config/example.json").read_text())
     assert cfg["toolbar"] == []
     assert cfg["instances"][0]["output_policy"] == {"mode":"primary"}
-    assert set(cfg["profiles"]) == {"default_root"}
-    assert cfg["window_rules"] == []
+    assert set(cfg["profiles"]) == {"default_root", "gnome_calendar_root"}
+    assert {rule["root_panel"] for rule in cfg["window_rules"]} == {"gnome_calendar_root"}
     assert {"firefox_root","vscode_root"}.isdisjoint(cfg["panels"])
     assert not any(b["action"].get("cmd", "").startswith(("screen_zoom_", "magnifying_lens"))
                    for b in cfg["panels"]["default_root"]["buttons"])

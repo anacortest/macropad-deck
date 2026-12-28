@@ -692,6 +692,8 @@ pub fn combo(s: &str) -> R<Vec<u16>> {
             "backspace" => 14,
             "delete" => 111,
             "home" => 102,
+            "pageup" => 104,
+            "pagedown" => 109,
             "`" => 41,
             "\\" => 43,
             "end" => 107,

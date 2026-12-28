@@ -69,7 +69,24 @@
     }
   ],
   "pinned_items": [],
-  "window_rules": [],
+  "window_rules": [
+    {
+      "root_panel": "gnome_calendar_root",
+      "match_desktop": "(?i)^org[.]gnome[.]Calendar[.]desktop$"
+    },
+    {
+      "root_panel": "gnome_calendar_root",
+      "match_gtk": "(?i)^org[.]gnome[.]Calendar$"
+    },
+    {
+      "root_panel": "gnome_calendar_root",
+      "match_app": "(?i)^(org[.]gnome[.]Calendar|gnome-calendar)$"
+    },
+    {
+      "root_panel": "gnome_calendar_root",
+      "match_executable": "(?i)^gnome-calendar$"
+    }
+  ],
   "panels": {
     "default_root": {
       "title": "GNOME",
@@ -871,6 +888,155 @@
           }
         }
       ]
+    },
+    "gnome_calendar_root": {
+      "title": "GNOME Calendar",
+      "buttons": [
+        {
+          "id": "gnome_calendar_new",
+          "label": "New Event",
+          "icon": "appointment-new-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+N"
+          }
+        },
+        {
+          "id": "gnome_calendar_search",
+          "label": "Search",
+          "icon": "system-search-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+F"
+          }
+        },
+        {
+          "id": "gnome_calendar_back",
+          "label": "Go Back",
+          "icon": "go-previous-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Alt+Left"
+          }
+        },
+        {
+          "id": "gnome_calendar_forward",
+          "label": "Go Forward",
+          "icon": "go-next-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Alt+Right"
+          }
+        },
+        {
+          "id": "gnome_calendar_today",
+          "label": "Show Today",
+          "icon": "go-home-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+T"
+          }
+        },
+        {
+          "id": "gnome_calendar_sync",
+          "label": "Synchronize Calendars",
+          "icon": "view-refresh-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "F5"
+          }
+        },
+        {
+          "id": "gnome_calendar_month",
+          "label": "Month View",
+          "icon": "view-grid-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Alt+1"
+          }
+        },
+        {
+          "id": "gnome_calendar_week",
+          "label": "Week View",
+          "icon": "view-list-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Alt+2"
+          }
+        },
+        {
+          "id": "gnome_calendar_previous_view",
+          "label": "Previous View",
+          "icon": "go-up-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+PageUp"
+          }
+        },
+        {
+          "id": "gnome_calendar_next_view",
+          "label": "Next View",
+          "icon": "go-down-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+PageDown"
+          }
+        },
+        {
+          "id": "gnome_calendar_manage",
+          "label": "Manage Calendars",
+          "icon": "preferences-system-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "F8"
+          }
+        },
+        {
+          "id": "gnome_calendar_sidebar",
+          "label": "Toggle Sidebar",
+          "icon": "sidebar-show-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "F9"
+          }
+        },
+        {
+          "id": "gnome_calendar_menu",
+          "label": "Open Main Menu",
+          "icon": "open-menu-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "F10"
+          }
+        },
+        {
+          "id": "gnome_calendar_shortcuts",
+          "label": "Shortcuts",
+          "icon": "preferences-desktop-keyboard-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+Shift+/"
+          }
+        },
+        {
+          "id": "gnome_calendar_help",
+          "label": "Show Help",
+          "icon": "help-about-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "F1"
+          }
+        },
+        {
+          "id": "gnome_calendar_close",
+          "label": "Close Window",
+          "icon": "window-close-symbolic",
+          "action": {
+            "type": "shortcut",
+            "combo": "Ctrl+W"
+          }
+        }
+      ]
     }
   },
   "profiles": {
@@ -879,6 +1045,12 @@
       "version": "1.0",
       "description": "GNOME desktop and window controls",
       "icon": "view-app-grid-symbolic"
+    },
+    "gnome_calendar_root": {
+      "author": "Macro Deck",
+      "version": "1.0",
+      "description": "Create events, manage calendars and navigate dates and views",
+      "icon": "x-office-calendar-symbolic"
     }
   },
   "toolbar": []
