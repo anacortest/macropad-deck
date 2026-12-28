@@ -20,9 +20,9 @@ Open **Settings → Profiles** to create a profile with an executable basename s
 
 Under **Exchange**, select a profile and choose **Export** to write a new `.macrodeck` archive immediately. Choose an unused name. Macro Deck adds the extension if needed and shows the saved path. Choose **Yes** to reveal the file in Explorer.
 
-For a suite ZIP, use **Extract All** and open the extracted `windows` folder. Keep the individual `.macrodeck` files intact. The import dialog starts with **All files**. If the file is missing from the list, use **Copy as path** in File Explorer, paste it into the field on the Exchange page and choose **Import path**. **Import** reads the manifest and profile JSON through the Windows system tar utility. Review rules and actions before choosing **Install**. Existing panel identifiers are protected. Restore Windows, Clipboard, File Explorer, Microsoft Edge or all built-ins while preserving custom profiles and preferences. Restoration stops if it would replace a modified panel shared with another profile.
+For a suite ZIP, use **Extract All** and open the extracted `windows` folder. Keep the individual `.macrodeck` files intact. The import dialog starts with **All files**. If the file is missing from the list, use **Copy as path** in File Explorer, paste it into the field on the Exchange page and choose **Import path**. **Import** reads the manifest and profile JSON through the Windows system tar utility. Review rules and actions before choosing **Install**. This immediately saves the profile and selects it in the editor. Existing panel identifiers are protected. Restore Windows, Clipboard, File Explorer, Microsoft Edge or all built-ins while preserving custom profiles and preferences. Restoration stops if it would replace a modified panel shared with another profile.
 
-**Save changes** applies the draft, including staged imports and restores. **Cancel** discards it. **Reload** reads the configuration from disk. If the file changed during editing, reload before saving.
+**Save changes** applies restores and other pending edits. **Cancel** discards those edits and keeps installed profiles. **Reload** reads the configuration from disk. If the file changed during editing, reload before saving.
 
 ## Current limits
 

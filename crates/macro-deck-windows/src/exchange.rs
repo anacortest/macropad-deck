@@ -278,6 +278,15 @@ fn merge(old: &V, meta: &V, data: &V) -> R<V> {
         .extend_from_slice(list(&data["window_rules"]));
     Ok(c)
 }
+/// Apply the reviewed bundle to both copies, persisting only the approved import.
+/// Validate both before writing so a draft conflict cannot leave a partial install.
+pub fn install(live: &mut Model, draft: &mut Model, baseline: &mut V, meta: &V, data: &V) -> R<()> {
+    let pending = Deck::load(merge(draft.deck.config(), meta, data)?, Some(&draft.deck))?;
+    live.save_from_settings(merge(baseline, meta, data)?, baseline)?;
+    *baseline = live.deck.config().clone();
+    draft.deck = pending;
+    Ok(())
+}
 pub fn restore(m: &mut Model, choice: &str) -> R<()> {
     let mut c = m.deck.config().clone();
     let d = defaults();
@@ -320,6 +329,44 @@ pub fn restore(m: &mut Model, choice: &str) -> R<()> {
 mod tests {
     use super::*;
     #[test]
+    fn install_keeps_edits_separate_and_checks_disk() {
+        let dir = std::env::temp_dir().join(format!("deck-install-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("config.json");
+        let mut live = Model::open(path.clone()).unwrap();
+        let mut draft = Model::open(path.clone()).unwrap();
+        draft.draft = true;
+        let mut baseline = draft.deck.config().clone();
+        let (meta, data) = portable(&baseline, "default_root").unwrap();
+        let installed = merge(&baseline, &meta, &data).unwrap();
+        let mut edits = baseline.clone();
+        edits["panels"]["default_root"]["title"] = json!("Unsaved title");
+        draft.save(edits.clone()).unwrap();
+
+        // Simulate another writer while the review dialog is open.
+        let original = fs::read(&path).unwrap();
+        fs::write(&path, serde_json::to_vec(&edits).unwrap()).unwrap();
+        assert!(install(&mut live, &mut draft, &mut baseline, &meta, &data).is_err());
+        assert_eq!(live.deck.config(), &baseline);
+        assert_eq!(draft.deck.config(), &edits);
+        assert_eq!(macro_deck_core::read(&path).unwrap(), edits);
+        fs::write(&path, original).unwrap();
+
+        install(&mut live, &mut draft, &mut baseline, &meta, &data).unwrap();
+        assert_eq!(baseline, installed);
+        assert_eq!(live.deck.config(), &installed);
+        assert_eq!(draft.deck.config(), &merge(&edits, &meta, &data).unwrap());
+        assert!(install(&mut live, &mut draft, &mut baseline, &meta, &data).is_err());
+        // Cancel drops the draft. The approved profile survives reopening.
+        let pending = draft.deck.config().clone();
+        drop(draft);
+        assert_eq!(Model::open(path.clone()).unwrap().deck.config(), &installed);
+        // Save changes with the post-install baseline must also preserve the profile.
+        live.save_from_settings(pending.clone(), &baseline).unwrap();
+        assert_eq!(macro_deck_core::read(&path).unwrap(), pending);
+        fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
     fn exchange() {
         let c = defaults();
         let (meta, data) = portable(&c, "default_root").unwrap();
@@ -360,14 +407,21 @@ fn suite_roundtrip() {
     let dir = std::env::temp_dir().join(format!("deck suite É-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let mut m = Model::open(dir.join("config.json")).unwrap();
+    let mut draft = Model::open(m.path.clone()).unwrap();
+    draft.draft = true;
+    let mut baseline = draft.deck.config().clone();
     let mut count = 0;
     for file in fs::read_dir(source).unwrap() {
         let path = file.unwrap().path();
         if path.extension().is_none_or(|ext| ext != "macrodeck") {
             continue;
         }
-        let (cfg, meta, data) = review(&m, &path).unwrap();
-        m.save(cfg).unwrap();
+        let (_, meta, data) = review(&draft, &path).unwrap();
+        install(&mut m, &mut draft, &mut baseline, &meta, &data).unwrap();
+        assert_eq!(
+            macro_deck_core::read(&m.path).unwrap(),
+            *draft.deck.config()
+        );
         let exported = export_path(dir.join(format!("Profile {count}.v1")));
         export(m.deck.config(), text(&meta["root"]), &exported).unwrap();
         assert_eq!(member(&exported, "profile.json").unwrap(), data);

@@ -1,5 +1,5 @@
-// The modal dialog edits a private Deck. Neither navigation nor Cancel writes
-// to the active configuration. Child dialogs borrow the same draft.
+// The modal dialog edits a private Deck. Approved imports are saved immediately.
+// Cancel discards only the remaining draft edits. Child dialogs borrow the same draft.
 use super::*;
 use crate::{exchange, model::defaults};
 use macro_deck_core::Deck;
@@ -34,7 +34,8 @@ struct Setting {
     choices: Vec<V>,
     old: V,
 }
-struct Draft {
+struct Draft<'a> {
+    live: &'a mut Model,
     model: Model,
     page: i32,
     fields: Vec<Setting>,
@@ -85,7 +86,53 @@ fn path(key: &str) -> String {
         format!("/instances/0/{key}")
     }
 }
-impl Draft {
+impl Draft<'_> {
+    fn exchange(&mut self, save: bool) -> R<()> {
+        let mut path = vec![0u16; 32768];
+        if save {
+            fill("Profile.macrodeck", &mut path)?;
+        }
+        if !unsafe { bundle_path(path.as_mut_ptr(), path.len() as u32, save) } {
+            return Ok(());
+        }
+        let path = PathBuf::from(decode(&path));
+        if save {
+            let path = crate::exchange::export_path(path);
+            crate::exchange::export(self.model.deck.config(), &self.root, &path)
+                .map_err(|e| format!("Cannot export to {}. {e}", path.display()))?;
+            self.message = format!("Exported {}", path.display());
+            let message = wide(&format!(
+                "Saved to {}\n\nShow in File Explorer?",
+                path.display()
+            ));
+            if unsafe { reveal_export(wide(&path.to_string_lossy()).as_ptr(), message.as_ptr()) } {
+                Command::new("explorer.exe")
+                    .arg("/select,")
+                    .arg(&path)
+                    .spawn()
+                    .map_err(|e| format!("Saved, but could not open Explorer. {e}"))?;
+            }
+        } else {
+            return self.import_file(&path);
+        }
+        Ok(())
+    }
+    fn import_file(&mut self, path: &std::path::Path) -> R<()> {
+        let (_, meta, data) = exchange::review(&self.model, path)?;
+        let info = serde_json::to_string_pretty(&json!({"manifest":meta,"profile":data})).unwrap();
+        if form(2, text(&meta["root"]), text(&meta["author"]), &info)?.is_some() {
+            exchange::install(self.live, &mut self.model, &mut self.baseline, &meta, &data)?;
+            let root = text(&meta["root"]);
+            self.select(root.to_owned())?;
+            let title = text(&data["panels"][root]["title"]);
+            self.message = format!("{title} installed.");
+            if self.model.deck.config() != &self.baseline {
+                self.message.push_str(" Other changes remain unsaved.");
+            }
+        }
+        Ok(())
+    }
+
     fn select(&mut self, root: String) -> R<()> {
         let id = self.model.deck.primary_id().to_owned();
         self.model.deck.select(&id, &root)?;
@@ -421,7 +468,7 @@ impl Draft {
                 button(47, 226, 200, 100, "Microsoft Edge");
                 label(
                     235,
-                    "Imports and restores are staged until you save changes.",
+                    "Install saves a profile immediately. Use Save changes for restores and other edits.",
                 );
             }
             _ => {
@@ -544,7 +591,7 @@ impl Draft {
                         self.model.save(c)?;
                     }
                 }
-                40 | 41 => self.model.exchange(id == 40)?,
+                40 | 41 => self.exchange(id == 40)?,
                 48 => {
                     let mut buf = vec![0u16; 32768];
                     unsafe { pref_read(91, FIELD, buf.as_mut_ptr(), buf.len() as i32) };
@@ -553,7 +600,7 @@ impl Draft {
                     if !path.is_absolute() || !path.is_file() {
                         return Err("Paste the full path of an existing profile file.".into());
                     }
-                    self.model.import_file(&path)?;
+                    self.import_file(&path)?;
                 }
                 42..=44 | 46..=47 => {
                     exchange::restore(
@@ -696,7 +743,9 @@ pub(super) fn open(m: &mut Model) -> R<()> {
     let mut model = Model::open(m.path.clone())?;
     model.draft = true;
     let baseline = model.deck.config().clone();
+    let root = text(&m.snapshot()["stack"][0]).to_owned();
     let mut draft = Draft {
+        live: m,
         model,
         baseline,
         page: 10,
@@ -708,17 +757,10 @@ pub(super) fn open(m: &mut Model) -> R<()> {
         extra: false,
         message: String::new(),
     };
-    draft.select(text(&m.snapshot()["stack"][0]).into())?;
+    draft.select(root)?;
     if unsafe { settings_dialog((&raw mut draft).cast()) } {
         let updated = draft.model.deck.config().clone();
-        if read(&m.path)? != draft.baseline {
-            return Err("Settings changed on disk".into());
-        }
-        // Reload can adopt a newer file, but never overwrite an unseen edit.
-        if m.deck.config() != &draft.baseline {
-            m.deck = Deck::load(draft.baseline, Some(&m.deck))?
-        }
-        m.save(updated)?;
+        draft.live.save_from_settings(updated, &draft.baseline)?;
         m.status = "Settings saved".into();
     }
     Ok(())

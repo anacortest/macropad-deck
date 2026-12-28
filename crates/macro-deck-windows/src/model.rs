@@ -320,7 +320,17 @@ impl Model {
             self.deck = Deck::load(cfg, Some(&self.deck))?;
             return Ok(());
         }
-        if self.path.is_file() && read(&self.path)? != *self.deck.config() {
+        let deck = self.persist(cfg, self.deck.config(), false)?;
+        self.deck = deck;
+        Ok(())
+    }
+    // A settings draft may have been reloaded since the live dock was opened.
+    pub fn save_from_settings(&mut self, cfg: V, baseline: &V) -> R<()> {
+        self.deck = self.persist(cfg, baseline, true)?;
+        Ok(())
+    }
+    fn persist(&self, cfg: V, expected: &V, require_existing: bool) -> R<Deck> {
+        if (require_existing || self.path.is_file()) && read(&self.path)? != *expected {
             return Err("Config changed. Reload first.".into());
         }
         let d = Deck::load(cfg, Some(&self.deck))?;
@@ -329,8 +339,7 @@ impl Model {
         fs::write(&tmp, serde_json::to_vec_pretty(d.config()).unwrap())
             .and_then(|_| fs::rename(tmp, &self.path))
             .map_err(|e| e.to_string())?;
-        self.deck = d;
-        Ok(())
+        Ok(d)
     }
     pub fn snapshot(&self) -> V {
         self.deck.snapshot(self.deck.primary_id()).unwrap()
