@@ -78,11 +78,13 @@ Run these desktop checks separately when their dependencies are available.
 
 ```sh
 python3 tests/desktop.py
+bash tests/prefs.sh
 bash tests/gnome.sh
 bash tests/hyprland.sh
 ```
 
 - The desktop launcher test needs a graphical session and gtk-launch. It creates a temporary application and checks for its marker file.
+- The preferences test loads the packaged GNOME Shell 51 preferences with GJS and Xvfb. It checks reconnect, layout, icons, profile locking and editor startup on a private session bus.
 - The GNOME test starts a private headless Shell session. It needs the extension ZIP from `tests/package.sh`, GNOME Shell 51, Zenity, Python, unzip, GSettings, D-Bus and software rendering. Let the script create the private session.
 - The Hyprland test also needs the Linux archive from `packaging/build.sh`, Hyprland and Quickshell. It runs a nested compositor. Set `HYPR_TEST_PREFIX` for a separate installation prefix.
 

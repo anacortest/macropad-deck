@@ -38,6 +38,7 @@ for line in checks:
             else:
                 assert bundle.read("LICENSE") == license_text
                 assert "extension.js" in bundle.namelist()
+                assert "prefs.js" in bundle.namelist()
     elif filename.endswith(".exe"):
         installer = payload
         assert installer.startswith(b"MZ") and license_text in installer

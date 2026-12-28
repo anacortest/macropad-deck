@@ -3,5 +3,5 @@
   "name": "Macro Deck",
   "description": "A focus-preserving macro sidebar for macro-deckd",
   "shell-version": ["51"],
-  "version": 16
+  "version": 17
 }

@@ -48,7 +48,7 @@ Run the Windows x64 setup executable from a trusted release and confirm installa
 
 ## Set up your dock
 
-On GNOME, open **Settings → Open editor**. On Windows, open **Settings**. Use **Profiles** to edit buttons and **Exchange** to import a `.macrodeck` archive. Review actions before approving a profile. Choose **Automatic** to follow the active application.
+On GNOME, open **GNOME Extensions → Macro Deck → Preferences → Open Editor** or use **Settings → Open editor** on the dock. On Windows, open **Settings**. Use **Profiles** to edit buttons and **Exchange** to import a `.macrodeck` archive. Review actions before approving a profile. Choose **Automatic** to follow the active application.
 
 - [Wayland controls, profiles and diagnostics](docs/USAGE.md)
 - [Create and share profiles](community/README.md)
